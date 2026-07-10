@@ -40,12 +40,17 @@ function TaskItem({ task, onChanged, onError }) {
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            aria-label="Task title"
+            name="title"
+            autoComplete="off"
             placeholder="Title"
             required
           />
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            aria-label="Task description"
+            name="description"
             placeholder="Description (optional)"
             rows={2}
           />
@@ -70,14 +75,26 @@ function TaskItem({ task, onChanged, onError }) {
         <span>
           <strong>{task.title}</strong>
           {task.description && <small>{task.description}</small>}
-          <time>{new Date(task.created_at).toLocaleString()}</time>
+          <time dateTime={task.created_at}>
+            {new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(
+              new Date(task.created_at)
+            )}
+          </time>
         </span>
       </label>
       <div className="actions">
         <button onClick={() => { setTitle(task.title); setDescription(task.description); setEditing(true); }}>
           Edit
         </button>
-        <button className="danger" disabled={busy} onClick={() => run(() => deleteTask(task.id))}>
+        <button
+          className="danger"
+          disabled={busy}
+          onClick={() => {
+            if (window.confirm(`Delete "${task.title}"?`)) {
+              run(() => deleteTask(task.id));
+            }
+          }}
+        >
           Delete
         </button>
       </div>
@@ -122,18 +139,31 @@ export default function App() {
 
   return (
     <main>
-      <h1>Task Manager</h1>
+      <header>
+        <p className="overline">Yahshua</p>
+        <h1>Task Manager</h1>
+        {!loading && tasks.length > 0 && (
+          <p className="tally" aria-live="polite">
+            {tasks.filter((t) => !t.completed).length} open · {tasks.length} total
+          </p>
+        )}
+      </header>
 
       <form className="new-task" onSubmit={handleCreate}>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          aria-label="Task title"
+          name="title"
+          autoComplete="off"
           placeholder="What needs doing?"
           required
         />
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
+          aria-label="Task description"
+          name="description"
           placeholder="Description (optional)"
           rows={2}
         />
